@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Tarjetas - Día del Padre</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #F5EFE7 0%, #FAF5F0 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #B8733C;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 14px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #D4AF37 0%, #B8733C 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(180, 115, 60, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(180, 115, 60, 0.4);
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 30px;
+            display: block;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #D4AF37;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+
+        .contacts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .contact-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(180, 115, 60, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(180, 115, 60, 0.2);
+        }
+
+        .contact-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #B8733C;
+            margin-bottom: 15px;
+            word-break: break-word;
+        }
+
+        .contact-link {
+            background: #F5EFE7;
+            border: 1px solid #D4AF37;
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 12px;
+            word-break: break-all;
+            max-height: 60px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+        }
+
+        .contact-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 11px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-copy {
+            background: #D4AF37;
+            color: white;
+        }
+
+        .btn-copy:hover {
+            background: #B8933F;
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+        }
+
+        .btn-whatsapp:hover {
+            background: #1FAC56;
+        }
+
+        .stats {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(180, 115, 60, 0.1);
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 700;
+            color: #D4AF37;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #25D366;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 640px) {
+            .contacts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎁 Generador de Tarjetas</h1>
+        <p class="subtitle">Día del Padre 2026 - 80 mensajes personalizados</p>
+
+        <div class="stats">
+            <div class="stat-number" id="totalContactos">80</div>
+            <div class="stat-label">Contactos listos para saludar</div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" onclick="copiarTodosEnlaces()">📋 Copiar Todos los Enlaces</button>
+            <button class="btn btn-primary" onclick="compartirTodos()">💬 Compartir Todo por WhatsApp</button>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Buscar contacto..." onkeyup="filtrarContactos()">
+        </div>
+
+        <div class="contacts-grid" id="contactsGrid"></div>
+    </div>
+
+    <script>
+        const CONTACTOS = [
+            { nombre: "ABEL REYES MOSTACERO", mensaje: "👔 Feliz Día del Padre, ABEL REYES MOSTACERO.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "ALAMIRO MALCA", mensaje: "👔 Feliz Día del Padre, ALAMIRO MALCA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "ALEX DIESTRA", mensaje: "👔 Feliz Día del Padre, ALEX DIESTRA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "AMERICO MOSTACERO ", mensaje: "👔 Feliz Día del Padre, AMERICO MOSTACERO .\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "GUILLERMO AVILA", mensaje: "👔 Feliz Día del Padre, GUILLERMO AVILA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "FRANK HELAMAN", mensaje: "👔 Feliz Día del Padre, FRANK HELAMAN.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "BILL MILLA", mensaje: "👔 Feliz Día del Padre, BILL MILLA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "PEPE BRONCANO", mensaje: "👔 Feliz Día del Padre, PEPE BRONCANO.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "CARLOS BAEZ ", mensaje: "👔 Feliz Día del Padre, CARLOS BAEZ .\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "CARLOS DURAN", mensaje: "👔 Feliz Día del Padre, CARLOS DURAN.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "CARLOS RONCAL", mensaje: "👔 Feliz Día del Padre, CARLOS RONCAL.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "CARLOS SAVAVIA", mensaje: "👔 Feliz Día del Padre, CARLOS SAVAVIA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "CESAR OJEDA", mensaje: "👔 Feliz Día del Padre, CESAR OJEDA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "CESAR ZANABRIA", mensaje: "👔 Feliz Día del Padre, CESAR ZANABRIA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "CHINO COYEVA", mensaje: "👔 Feliz Día del Padre, CHINO COYEVA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "CRISTIAN NAVARRO", mensaje: "👔 Feliz Día del Padre, CRISTIAN NAVARRO.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "CLEVER BECERRA", mensaje: "👔 Feliz Día del Padre, CLEVER BECERRA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "DAVID AZORZA", mensaje: "👔 Feliz Día del Padre, DAVID AZORZA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "DAVID POSITIVA", mensaje: "👔 Feliz Día del Padre, DAVID POSITIVA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "DELMER LARA", mensaje: "👔 Feliz Día del Padre, DELMER LARA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "EDER MONTESINOS", mensaje: "👔 Feliz Día del Padre, EDER MONTESINOS.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "EDUARDO CALONGE", mensaje: "👔 Feliz Día del Padre, EDUARDO CALONGE.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "EDUARDO CHINCHAY", mensaje: "👔 Feliz Día del Padre, EDUARDO CHINCHAY.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "EDUARDO FACHE", mensaje: "👔 Feliz Día del Padre, EDUARDO FACHE.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "EDUARDO GALVEZ", mensaje: "👔 Feliz Día del Padre, EDUARDO GALVEZ.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "EDUARDO GOMEZ", mensaje: "👔 Feliz Día del Padre, EDUARDO GOMEZ.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "EDWAR REYES", mensaje: "👔 Feliz Día del Padre, EDWAR REYES.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "EDWIN BOCANGEL", mensaje: "👔 Feliz Día del Padre, EDWIN BOCANGEL.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "ELBER NOVOA", mensaje: "👔 Feliz Día del Padre, ELBER NOVOA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "EDWIN LEON", mensaje: "👔 Feliz Día del Padre, EDWIN LEON.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "ENZO REYES", mensaje: "👔 Feliz Día del Padre, ENZO REYES.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "ERICKSON LAURENTE", mensaje: "👔 Feliz Día del Padre, ERICKSON LAURENTE.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "FERNANDO MEZA", mensaje: "👔 Feliz Día del Padre, FERNANDO MEZA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "FREDY TEODOSIO", mensaje: "👔 Feliz Día del Padre, FREDY TEODOSIO.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "GIANCARLO VILLACORTA", mensaje: "👔 Feliz Día del Padre, GIANCARLO VILLACORTA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "HECTOR SILVA", mensaje: "👔 Feliz Día del Padre, HECTOR SILVA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "HENRY MOSTACERO", mensaje: "👔 Feliz Día del Padre, HENRY MOSTACERO.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "HUMBERTO CHINCHAY", mensaje: "👔 Feliz Día del Padre, HUMBERTO CHINCHAY.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "JACINTO CANTARO", mensaje: "👔 Feliz Día del Padre, JACINTO CANTARO.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "JAHUER PRINCIPE", mensaje: "👔 Feliz Día del Padre, JAHUER PRINCIPE.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "JAIME AQUINO", mensaje: "👔 Feliz Día del Padre, JAIME AQUINO.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "JAIR LEYVA", mensaje: "👔 Feliz Día del Padre, JAIR LEYVA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "JAVIER SALDAÑA", mensaje: "👔 Feliz Día del Padre, JAVIER SALDAÑA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "JAVIER TELLO", mensaje: "👔 Feliz Día del Padre, JAVIER TELLO.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "JORGE AYASTA", mensaje: "👔 Feliz Día del Padre, JORGE AYASTA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "JORGE RIVASPLATA", mensaje: "👔 Feliz Día del Padre, JORGE RIVASPLATA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "LINO RAMOS", mensaje: "👔 Feliz Día del Padre, LINO RAMOS.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "LIVAN TELLO", mensaje: "👔 Feliz Día del Padre, LIVAN TELLO.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "LUCHIN TEODOSIO", mensaje: "👔 Feliz Día del Padre, LUCHIN TEODOSIO.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "LUCHO MOSTACERO", mensaje: "👔 Feliz Día del Padre, LUCHO MOSTACERO.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "LUIS CULQUI", mensaje: "👔 Feliz Día del Padre, LUIS CULQUI.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "LUIS TARAZONA", mensaje: "👔 Feliz Día del Padre, LUIS TARAZONA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "LUIS VEGA", mensaje: "👔 Feliz Día del Padre, LUIS VEGA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "Luis VENTO", mensaje: "👔 Feliz Día del Padre, Luis VENTO.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "MANUEL BAEZ", mensaje: "👔 Feliz Día del Padre, MANUEL BAEZ.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "MANUEL PAZ", mensaje: "👔 Feliz Día del Padre, MANUEL PAZ.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "MARTIN QUIJANDRIA", mensaje: "👔 Feliz Día del Padre, MARTIN QUIJANDRIA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "MIGUEL BERNAL", mensaje: "👔 Feliz Día del Padre, MIGUEL BERNAL.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "MIGUEL NESIOSUP", mensaje: "👔 Feliz Día del Padre, MIGUEL NESIOSUP.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "MIGUEL OLIVOS", mensaje: "👔 Feliz Día del Padre, MIGUEL OLIVOS.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "NERIO ARCE", mensaje: "👔 Feliz Día del Padre, NERIO ARCE.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "NESTOR GAMBOA", mensaje: "👔 Feliz Día del Padre, NESTOR GAMBOA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "PEDRO AREVALO", mensaje: "👔 Feliz Día del Padre, PEDRO AREVALO.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "PERCY PICHEN", mensaje: "👔 Feliz Día del Padre, PERCY PICHEN.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "Percy PORTILLA", mensaje: "👔 Feliz Día del Padre, Percy PORTILLA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "PETER MONCADA", mensaje: "👔 Feliz Día del Padre, PETER MONCADA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "ARTURO TIPIANI", mensaje: "👔 Feliz Día del Padre, ARTURO TIPIANI.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "QUIQUE PICHEN", mensaje: "👔 Feliz Día del Padre, QUIQUE PICHEN.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "RAUL CRUZADO", mensaje: "👔 Feliz Día del Padre, RAUL CRUZADO.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "RAUL UCAÑAN", mensaje: "👔 Feliz Día del Padre, RAUL UCAÑAN.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "REYNERO CONCHUCOS", mensaje: "👔 Feliz Día del Padre, REYNERO CONCHUCOS.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "RICHAD MOSTACERO", mensaje: "👔 Feliz Día del Padre, RICHAD MOSTACERO.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "RICHAD REQUENA", mensaje: "👔 Feliz Día del Padre, RICHAD REQUENA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "ROBERTO VARGAS", mensaje: "👔 Feliz Día del Padre, ROBERTO VARGAS.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "RONALD PICHEN", mensaje: "👔 Feliz Día del Padre, RONALD PICHEN.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "SR. DANIEL", mensaje: "👔 Feliz Día del Padre, SR. DANIEL.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "VICTOR AVILA", mensaje: "👔 Feliz Día del Padre, VICTOR AVILA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "WALTER BARBI", mensaje: "👔 Feliz Día del Padre, WALTER BARBI.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "WILFREDO GUZMAN", mensaje: "👔 Feliz Día del Padre, WILFREDO GUZMAN.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" },
+            { nombre: "WILLIAN GAMBOA", mensaje: "👔 Feliz Día del Padre, WILLIAN GAMBOA.\n\nHoy quiero saludarte y reconocer el amor, esfuerzo y dedicación que entregas cada día a tu familia. Ser padre es una gran misión que deja huellas de ejemplo y cariño.\n\nQue Dios bendiga tu vida, tu hogar y te regale mucha salud y alegría. ¡Un fuerte abrazo en este día especial! 🙏" }
+        ];
+
+        const BASE_URL = window.location.origin + window.location.pathname.replace(/\/[^\/]*$/, '/tarjeta_dia_padre.html');
+
+        function generarEnlace(contacto) {
+            const params = new URLSearchParams({
+                nombre: contacto.nombre,
+                mensaje: contacto.mensaje
+            });
+            return `${BASE_URL}?${params.toString()}`;
+        }
+
+        function renderizarContactos(contactos = CONTACTOS) {
+            const grid = document.getElementById('contactsGrid');
+            grid.innerHTML = contactos.map((contacto, idx) => `
+                <div class="contact-card">
+                    <div class="contact-name">${contacto.nombre}</div>
+                    <div class="contact-link" title="${generarEnlace(contacto)}">${generarEnlace(contacto)}</div>
+                    <div class="contact-buttons">
+                        <button class="btn-small btn-copy" onclick="copiarEnlace('${idx}')">📋 Copiar</button>
+                        <button class="btn-small btn-whatsapp" onclick="compartirEnlace('${idx}')">💬 WhatsApp</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function copiarEnlace(idx) {
+            const enlace = generarEnlace(CONTACTOS[idx]);
+            navigator.clipboard.writeText(enlace).then(() => {
+                mostrarNotificacion(`✅ Enlace copiado para ${CONTACTOS[idx].nombre}`);
+            });
+        }
+
+        function compartirEnlace(idx) {
+            const enlace = generarEnlace(CONTACTOS[idx]);
+            const texto = `¡Hola! He recibido una tarjeta especial para el Día del Padre:\n\n${enlace}`;
+            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(texto)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function copiarTodosEnlaces() {
+            const enlaces = CONTACTOS.map(c => `${c.nombre}\n${generarEnlace(c)}`).join('\n\n');
+            navigator.clipboard.writeText(enlaces).then(() => {
+                mostrarNotificacion('✅ Todos los enlaces copiados al portapapeles');
+            });
+        }
+
+        function compartirTodos() {
+            const enlaces = CONTACTOS.map(c => `${c.nombre}:\n${generarEnlace(c)}`).join('\n\n');
+            const texto = `📋 Tarjetas personalizadas para el Día del Padre:\n\n${enlaces}`;
+            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(texto.substring(0, 1000))}`;
+            window.open(whatsappUrl, '_blank');
+            mostrarNotificacion('💬 Abriendo WhatsApp...');
+        }
+
+        function filtrarContactos() {
+            const busqueda = document.getElementById('searchInput').value.toLowerCase();
+            const filtrados = CONTACTOS.filter(c => c.nombre.toLowerCase().includes(busqueda));
+            renderizarContactos(filtrados);
+        }
+
+        function mostrarNotificacion(mensaje) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = mensaje;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 2000);
+        }
+
+        renderizarContactos();
+    </script>
+</body>
+</html>
